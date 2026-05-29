@@ -9,9 +9,13 @@ public class GameManager : MonoBehaviour
     public Transform player;
     public Transform startPoint;
     public Transform spawnPoint;
-    public int totalFlowers = 7;
     public GameObject winText;
+    public GameObject introPanel;
+    public GameObject winPanel;
+    public bool pauseAtStart = false;
+    public bool autoRestartAfterWin = false;
 
+    private int totalFlowers = 0;
     private int collectedFlowers = 0;
     private bool spawnUnlocked = false;
     private bool hasWon = false;
@@ -23,10 +27,17 @@ public class GameManager : MonoBehaviour
 
     void Start()
     {
-        Time.timeScale = 1f;
+        Time.timeScale = pauseAtStart ? 0f : 1f;
+        totalFlowers = FindObjectsByType<FlowerCollect>(FindObjectsSortMode.None).Length;
 
         if (winText != null)
             winText.SetActive(false);
+
+        if (winPanel != null)
+            winPanel.SetActive(false);
+
+        if (introPanel != null)
+            introPanel.SetActive(pauseAtStart);
     }
 
     public void RegisterFlowerCollected()
@@ -61,18 +72,38 @@ public class GameManager : MonoBehaviour
 
         hasWon = true;
 
-        if (winText != null)
-            winText.SetActive(true);
-
-        StartCoroutine(RestartAfterWin());
+        StartCoroutine(FreezeThenRestart());
     }
 
-    IEnumerator RestartAfterWin()
+    IEnumerator FreezeThenRestart()
     {
-        yield return new WaitForSecondsRealtime(2f);
         Time.timeScale = 0f;
         yield return new WaitForSecondsRealtime(2f);
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    public void StartGame()
+    {
+        Time.timeScale = 1f;
+
+        if (introPanel != null)
+            introPanel.SetActive(false);
+    }
+
+    public void LoadNextLevel()
+    {
+        Time.timeScale = 1f;
+
+        int nextSceneIndex = SceneManager.GetActiveScene().buildIndex + 1;
+        if (nextSceneIndex < SceneManager.sceneCountInBuildSettings)
+            SceneManager.LoadScene(nextSceneIndex);
+        else
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    public void ExitGame()
+    {
+        Application.Quit();
     }
 }
