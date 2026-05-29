@@ -1,9 +1,9 @@
-# Kolibri-Demo1
+# Kolibri-Demo2
 
-Kolibri
+Kolibri 🐦
 
 https://rasekh.itch.io/kolibri2
 
-A hummingbird game
+A hummingBird Game
 
-Rasekh
+🥀 Rasekh
